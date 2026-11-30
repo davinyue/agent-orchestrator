@@ -1,23 +1,23 @@
-# Neon XHigh + Hydrogen High Orchestration
+# Neon XHigh + Hydrogen XHigh Orchestration
 
-Choose the default `NeonXHigh-HydrogenHigh` profile when you want **Gemini 4 Neon (Extra High)** to plan, orchestrate, integrate, and independently review while **Gemini 4 Hydrogen (High)** / Flash-tier execution roles handle codebase exploration, bounded coding, testing, and research.
+Choose the default `NeonXHigh-HydrogenXHigh` profile when you want **Gemini 4 Neon (Extra High)** to plan, orchestrate, integrate, and independently review while **Gemini 4 Hydrogen (Extra High)** / Flash-tier execution roles handle codebase exploration, bounded coding, testing, and research.
 
 ## Topology
 
 ```text
 Gemini 4 Neon (Extra High) root (`gemini-4-neon-xhigh`)
-├── explorer   (model: flash / target: gemini-4-hydrogen-high, read-only)
-├── worker     (model: flash / target: gemini-4-hydrogen-high, workspace-write)
-├── tester     (model: flash / target: gemini-4-hydrogen-high, workspace-write)
-├── researcher (model: flash / target: gemini-4-hydrogen-high, read-only + web)
+├── explorer   (model: flash / target: gemini-4-hydrogen-xhigh, read-only)
+├── worker     (model: flash / target: gemini-4-hydrogen-xhigh, workspace-write)
+├── tester     (model: flash / target: gemini-4-hydrogen-xhigh, workspace-write)
+├── researcher (model: flash / target: gemini-4-hydrogen-xhigh, read-only + web)
 └── reviewer   (model: inherit -> gemini-4-neon-xhigh, read-only)
 ```
 
 ## Project-scoped installation
 
-Run `./setup.sh` (or `setup.ps1`) and pick profile `1` (`NeonXHigh-HydrogenHigh`), or manually copy:
+Run `./setup.sh` (or `setup.ps1`) and pick profile `1` (`NeonXHigh-HydrogenXHigh`), or manually copy:
 
-- `profiles/NeonXHigh-HydrogenHigh/agents/` -> `<target-repo>/.agents/`
+- `profiles/NeonXHigh-HydrogenXHigh/agents/` -> `<target-repo>/.agents/`
 - `AGENTS.md` -> `<target-repo>/AGENTS.md` (append if the file already exists)
 
 Antigravity discovers `.agents/agents/*.md`, `.agents/skills/agy-orchestrator/SKILL.md`, and `AGENTS.md` automatically in Antigravity App, Antigravity CLI, and Antigravity IDE.
@@ -36,7 +36,7 @@ Start a session directly:
 agy --model gemini-4-neon-xhigh
 ```
 
-Or merge `profiles/NeonXHigh-HydrogenHigh/cli/settings.json` into `~/.gemini/antigravity-cli/settings.json`:
+Or merge `profiles/NeonXHigh-HydrogenXHigh/cli/settings.json` into `~/.gemini/antigravity-cli/settings.json`:
 
 ```json
 {
@@ -55,6 +55,6 @@ In Antigravity's `invoke_subagent` tool and `.agents/agents/*.md` YAML frontmatt
 - `reviewer` (`model: inherit`) runs the exact root model (`gemini-4-neon-xhigh`).
 - `explorer`, `worker`, `tester`, and `researcher` (`model: flash`) run Antigravity's Flash subagent tier.
 
-When you explicitly want exact per-worker model pinning (`gemini-4-hydrogen-high` for execution roles and `gemini-4-neon-xhigh` for coordinator & reviewer), invoke `/swarm` and instruct the coordinator to verify live IDs via `swarm{action:"models"}`, pin execution workers to `Gemini 4 Hydrogen (High)` (`gemini-4-hydrogen-high`), and leave `@reviewer` on the coordinator's `Gemini 4 Neon (XHigh)` model.
+When you explicitly want exact per-worker model pinning (`gemini-4-hydrogen-xhigh` for execution roles and `gemini-4-neon-xhigh` for coordinator & reviewer), invoke `/swarm` and instruct the coordinator to verify live IDs via `swarm{action:"models"}`, pin execution workers to `Gemini 4 Hydrogen (XHigh)` (`gemini-4-hydrogen-xhigh`), and leave `@reviewer` on the coordinator's `Gemini 4 Neon (XHigh)` model.
 
 For a 2-subagent concurrency cap and global `~/.gemini/config/` installation, see [low-concurrency.md](low-concurrency.md).

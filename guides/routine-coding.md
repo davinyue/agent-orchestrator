@@ -9,9 +9,9 @@ Choose this workflow for predictable, localized tasks (single-file bug fixes, bo
    - **Antigravity CLI**:
 
      ```sh
-     agy --model gemini-4-hydrogen-high
+     agy --model gemini-4-hydrogen-xhigh
      ```
 
-   - **Antigravity App / IDE**: select **Gemini 4 Hydrogen** with thinking level **High**.
+   - **Antigravity App / IDE**: select **Gemini 4 Hydrogen** with thinking level **Extra** (`Gemini 4 Hydrogen (XHigh)`).
 
 Switch back to **Gemini 4 Neon (Extra / XHigh)** (`agy --model gemini-4-neon-xhigh`) when starting multi-file architecture work or independent code reviews.
