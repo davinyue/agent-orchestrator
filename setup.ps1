@@ -15,7 +15,7 @@ $banner = @'
 |                                           |
 |        O R C H E S T R A T O R            |
 |  Orchestrate & review: Gemini 4 Neon XH   |
-|  Execute: Gemini 4 Hydrogen XHigh / Flash |
+|  Execute: Gemini Helium (XHigh) / Flash   |
 +-------------------------------------------+
 '@
 
@@ -52,8 +52,8 @@ function Read-Confirmation {
 
 function Read-Plan {
     [Console]::WriteLine('Choose Antigravity Profile to install')
-    [Console]::WriteLine('  1) NeonXHigh-HydrogenXHigh - Gemini 4 Neon (XHigh) orchestrates & reviews, Gemini 4 Hydrogen (XHigh) / flash tier executes (max 4 subagents)')
-    [Console]::WriteLine('  2) NeonXHigh-HydrogenXHigh-max-2-subagents - Same models, capped at max 2 concurrent subagents')
+    [Console]::WriteLine('  1) NeonXHigh-HeliumXHigh - Gemini 4 Neon (XHigh) orchestrates & reviews, Gemini Helium (XHigh) executes (max 4 subagents)')
+    [Console]::WriteLine('  2) NeonXHigh-HeliumXHigh-max-2-subagents - Same models, capped at max 2 concurrent subagents')
 
     while ($true) {
         [Console]::Write('Select Profile [1-2] (default 1): ')
@@ -63,13 +63,13 @@ function Read-Plan {
         }
 
         switch ($answer.Trim().ToLowerInvariant()) {
-            '1' { return 'NeonXHigh-HydrogenXHigh' }
-            '' { return 'NeonXHigh-HydrogenXHigh' }
-            'default' { return 'NeonXHigh-HydrogenXHigh' }
-            'neonxhigh-hydrogenxhigh' { return 'NeonXHigh-HydrogenXHigh' }
-            '2' { return 'NeonXHigh-HydrogenXHigh-max-2-subagents' }
-            'max-2' { return 'NeonXHigh-HydrogenXHigh-max-2-subagents' }
-            'neonxhigh-hydrogenxhigh-max-2-subagents' { return 'NeonXHigh-HydrogenXHigh-max-2-subagents' }
+            '1' { return 'NeonXHigh-HeliumXHigh' }
+            '' { return 'NeonXHigh-HeliumXHigh' }
+            'default' { return 'NeonXHigh-HeliumXHigh' }
+            'neonxhigh-heliumxhigh' { return 'NeonXHigh-HeliumXHigh' }
+            '2' { return 'NeonXHigh-HeliumXHigh-max-2-subagents' }
+            'max-2' { return 'NeonXHigh-HeliumXHigh-max-2-subagents' }
+            'neonxhigh-heliumxhigh-max-2-subagents' { return 'NeonXHigh-HeliumXHigh-max-2-subagents' }
             default { [Console]::WriteLine('Please enter a listed profile number or name.') }
         }
     }

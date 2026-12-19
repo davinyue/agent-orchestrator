@@ -8,14 +8,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = {
-    "NeonXHigh-HydrogenXHigh": 4,
-    "NeonXHigh-HydrogenXHigh-max-2-subagents": 2,
+    "NeonXHigh-HeliumXHigh": 4,
+    "NeonXHigh-HeliumXHigh-max-2-subagents": 2,
 }
 FLASH_ROLES = ("explorer", "researcher", "tester", "worker")
 READ_ONLY_ROLES = ("explorer", "researcher", "reviewer")
 WRITE_ROLES = ("worker", "tester")
 ALL_ROLES = (*FLASH_ROLES, "reviewer")
-VALID_SUBAGENT_MODELS = {"inherit", "flash_lite", "flash", "pro"}
+VALID_SUBAGENT_MODELS = {"inherit", "flash", "pro"}
 VALID_AGY_TOOLS = {
     "read_file",
     "edit_file",
@@ -80,6 +80,10 @@ def parse_frontmatter(markdown_text: str) -> tuple[dict, str]:
 
 class AntigravityProfileTests(unittest.TestCase):
     def test_profile_agents_skills_and_cli_settings(self):
+        self.assertEqual(
+            {p.name for p in (ROOT / "profiles").iterdir() if p.is_dir()},
+            set(PROFILES),
+        )
         for profile, concurrency in PROFILES.items():
             with self.subTest(profile=profile):
                 directory = ROOT / "profiles" / profile
@@ -126,8 +130,9 @@ class AntigravityProfileTests(unittest.TestCase):
                 self.assertEqual(skill_meta["name"], "agy-orchestrator")
                 self.assertTrue(skill_meta["description"])
                 self.assertIn("gemini-4-neon-xhigh", skill_text)
-                self.assertIn("gemini-4-hydrogen-xhigh", skill_text)
-                self.assertNotIn("gemini-4-hydrogen-high", skill_text)
+                self.assertIn("gemini-helium-xhigh", skill_text)
+                self.assertIn('Model="Gemini Helium (XHigh)"', skill_text)
+                self.assertNotIn("hydrogen", skill_text.lower())
                 self.assertNotIn("gemini-3.8-flash-high", skill_text)
                 self.assertIn("invoke_subagent", skill_text)
                 self.assertIn("/swarm", skill_text)
@@ -149,25 +154,38 @@ class AntigravityProfileTests(unittest.TestCase):
         agents_md = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("agy-orchestrator", agents_md)
         self.assertIn("Gemini 4 Neon (Extra High)", agents_md)
-        self.assertIn("Gemini 4 Hydrogen (Extra High)", agents_md)
-        self.assertNotIn("Gemini 4 Hydrogen (High)", agents_md)
+        self.assertIn("Gemini Helium (XHigh)", agents_md)
+        self.assertNotIn("Hydrogen", agents_md)
         self.assertIn("invoke_subagent", agents_md)
         for marker in FORBIDDEN_CODEX_MARKERS:
             self.assertNotIn(marker, agents_md.lower())
+
+    def test_installer_scripts_reference_expected_profiles_and_models(self):
+        for script_name in ("setup.sh", "setup.ps1"):
+            with self.subTest(script=script_name):
+                script_text = (ROOT / script_name).read_text(encoding="utf-8")
+                self.assertIn("Gemini 4 Neon", script_text)
+                self.assertIn("gemini-4-neon-xhigh", script_text)
+                self.assertIn("Gemini Helium (XHigh)", script_text)
+                self.assertNotIn("hydrogen", script_text.lower())
+                for profile in PROFILES:
+                    self.assertIn(profile, script_text)
+                    self.assertIn(profile.lower(), script_text)
 
     def test_installers_select_profiles_and_install_agy_layout(self):
         installers = [("shell", ["sh", str(ROOT / "setup.sh")])]
         if shutil.which("pwsh"):
             installers.append(("powershell", ["pwsh", "-NoProfile", "-File", str(ROOT / "setup.ps1")]))
         choices = (
-            ("", "NeonXHigh-HydrogenXHigh"),
-            ("1", "NeonXHigh-HydrogenXHigh"),
-            ("NeonXHigh-HydrogenXHigh", "NeonXHigh-HydrogenXHigh"),
-            ("neonxhigh-hydrogenxhigh", "NeonXHigh-HydrogenXHigh"),
-            ("2", "NeonXHigh-HydrogenXHigh-max-2-subagents"),
-            ("max-2", "NeonXHigh-HydrogenXHigh-max-2-subagents"),
-            ("NeonXHigh-HydrogenXHigh-max-2-subagents", "NeonXHigh-HydrogenXHigh-max-2-subagents"),
-            ("neonxhigh-hydrogenxhigh-max-2-subagents", "NeonXHigh-HydrogenXHigh-max-2-subagents"),
+            ("", "NeonXHigh-HeliumXHigh"),
+            ("1", "NeonXHigh-HeliumXHigh"),
+            ("default", "NeonXHigh-HeliumXHigh"),
+            ("NeonXHigh-HeliumXHigh", "NeonXHigh-HeliumXHigh"),
+            ("neonxhigh-heliumxhigh", "NeonXHigh-HeliumXHigh"),
+            ("2", "NeonXHigh-HeliumXHigh-max-2-subagents"),
+            ("max-2", "NeonXHigh-HeliumXHigh-max-2-subagents"),
+            ("NeonXHigh-HeliumXHigh-max-2-subagents", "NeonXHigh-HeliumXHigh-max-2-subagents"),
+            ("neonxhigh-heliumxhigh-max-2-subagents", "NeonXHigh-HeliumXHigh-max-2-subagents"),
         )
         for installer, command in installers:
             for choice, profile in choices:

@@ -1,9 +1,9 @@
 ---
 name: agy-orchestrator
-description: "Orchestrate complex Antigravity (AGY) coding work with Gemini 4 Neon (Extra High) as root orchestrator and reviewer and Gemini 4 Hydrogen (Extra High) / Flash tier for exploration, implementation, testing, and research, capped at 2 concurrent subagents. Use for multi-file features, debugging across components, repo-wide changes, parallelizable workstreams, or when the user asks to delegate. Do not use for trivial edits or simple questions."
+description: "Orchestrate complex Antigravity (AGY) coding work with Gemini 4 Neon (Extra High) as root orchestrator and reviewer and Gemini Helium (XHigh) for exploration, implementation, testing, and research, capped at 2 concurrent subagents. Use for multi-file features, debugging across components, repo-wide changes, parallelizable workstreams, or when the user asks to delegate. Do not use for trivial edits or simple questions."
 ---
 
-# Antigravity Orchestrator — Gemini 4 Neon (XHigh) + Gemini 4 Hydrogen (XHigh) (Max 2 Subagents)
+# Antigravity Orchestrator — Gemini 4 Neon (XHigh) + Gemini Helium (XHigh) (Max 2 Subagents)
 
 The user's explicit instructions always take precedence over this skill.
 
@@ -12,22 +12,22 @@ The user's explicit instructions always take precedence over this skill.
 Target model assignment:
 - **root** (orchestrator / planner / integrator): `gemini-4-neon-xhigh` (**Gemini 4 Neon**, `Extra` / `xhigh` reasoning)
 - **reviewer**: `gemini-4-neon-xhigh` (**Gemini 4 Neon**, `Extra` / `xhigh` reasoning), in an independent read-only context
-- **explorer, worker, tester, researcher**: target `gemini-4-hydrogen-xhigh` (**Gemini 4 Hydrogen**, `Extra` / `xhigh` reasoning)
+- **explorer, worker, tester, researcher**: `gemini-helium-xhigh` (**Gemini Helium**, `Extra` / `xhigh` reasoning; display name `Gemini Helium (XHigh)`)
 - **concurrency limit**: keep at most **2** active subagents running concurrently to control quota usage and context overhead
 
 How Antigravity enforces models across its two orchestration paths:
 1. **Standard Subagents (`invoke_subagent` + `.agents/agents/*.md`, default path)**:
-   - Antigravity's subagent schema supports model tiers (`inherit`, `flash_lite`, `flash`, `pro`) rather than arbitrary exact model+effort IDs.
-   - Ensure the root session is running **Gemini 4 Neon (Extra / XHigh)** (`gemini-4-neon-xhigh`).
+   - `.agents/agents/*.md` YAML frontmatter accepts model tiers (`inherit`, `flash`, `pro`), so `reviewer.md` keeps `model: inherit` and execution roles keep `model: flash`.
+   - Ensure the root session runs **Gemini 4 Neon (Extra / XHigh)** (`gemini-4-neon-xhigh`).
    - Invoke `reviewer` with `TypeName="reviewer"` and `Model="inherit"` so it runs on `gemini-4-neon-xhigh`.
-   - Invoke `explorer`, `worker`, `tester`, and `researcher` with their named `TypeName` and `Model="flash"` (matching `model: flash` in `.agents/agents/*.md`).
+   - Invoke `explorer`, `worker`, `tester`, and `researcher` with their named `TypeName` and `Model="Gemini Helium (XHigh)"` (falling back to `Model="flash"` only when a surface's `invoke_subagent` schema exposes tier values only).
 2. **Exact Model Pinning (`/swarm`, only when the user explicitly invokes `/swarm`)**:
    - Never start a swarm unprompted. Only use the `swarm` tool when the user explicitly invoked `/swarm` or a swarm is already active.
    - Run `swarm{action:"models"}` first to inspect live available model identifiers and display names.
    - Keep the coordinator and `@reviewer` on `gemini-4-neon-xhigh` (`Gemini 4 Neon (XHigh)` — omit `model` when coordinator already runs it).
-   - Pin `@explorer`, `@worker`, `@tester`, and `@researcher` to `gemini-4-hydrogen-xhigh` (`Gemini 4 Hydrogen (XHigh)`).
+   - Pin `@explorer`, `@worker`, `@tester`, and `@researcher` to `gemini-helium-xhigh` (`Gemini Helium (XHigh)`).
 
-Do not silently substitute the root agent for a required Flash execution subagent, and do not escalate an execution role to `inherit`/`pro` unless the user asks or the subagent reports a genuine reasoning blocker.
+Do not silently substitute the root agent for a required Gemini Helium (XHigh) execution subagent, and do not escalate an execution role to `inherit`/`pro` unless the user asks or the subagent reports a genuine reasoning blocker.
 
 ## Delegation Gate
 
@@ -49,7 +49,7 @@ When a task qualifies as delegated, call `invoke_subagent` for real instead of s
 1. **Spawn with `invoke_subagent`**:
    - `TypeName`: `"explorer"`, `"worker"`, `"tester"`, `"researcher"`, or `"reviewer"`
    - `Role`: short descriptive title distinguishing parallel agents (e.g., `"API Route Explorer"`, `"Invoice Export Worker"`)
-   - `Model`: `"flash"` for `explorer` / `worker` / `tester` / `researcher`; `"inherit"` for `reviewer`
+   - `Model`: `"Gemini Helium (XHigh)"` (fallback `"flash"` if exact model options are unavailable) for `explorer` / `worker` / `tester` / `researcher`; `"inherit"` for `reviewer`
    - `Workspace`:
      - `"inherit"` for read-only roles (`explorer`, `researcher`, `reviewer`), single-writer `worker`, and `tester`
      - `"share"` (preferred) or `"branch"` when two `worker` subagents edit or build concurrently so they cannot collide on the same working tree; land/merge changes before killing any `share`/`branch` subagent because `manage_subagents(Action="kill")` deletes its isolated workspace
@@ -59,14 +59,14 @@ When a task qualifies as delegated, call `invoke_subagent` for real instead of s
 3. **Reuse idle subagents**:
    - To continue a subagent's work on the same scope, call `send_message(Recipient=<conversationId>, Message=...)` instead of spawning a duplicate subagent.
 4. **High-fan-out pipelines (`run_workflow`)**:
-   - When a task fans out uniformly across many files or modules, `run_workflow` may be used with `type_name="reviewer", model="inherit"` and execution agents on `model="flash"`, keeping concurrency bounded to 2 where possible.
+   - When a task fans out uniformly across many files or modules, `run_workflow` may be used with `type_name="reviewer", model="inherit"` and execution agents on `model="flash"` (note that `run_workflow` accepts model tier values), keeping concurrency bounded to 2 where possible.
 
 ## Role Selection
 
-- `explorer` (`Model="flash"`, read-only): map files, symbols, call/data flows, tests, and config before edits.
-- `worker` (`Model="flash"`, workspace-write): implement bounded changes inside explicit file ownership boundaries.
-- `tester` (`Model="flash"`, workspace-write): run targeted tests, reproduce bugs, add requested tests, report exact commands and outputs.
-- `researcher` (`Model="flash"`, read-only + web): verify version-specific APIs, framework docs, and dependency compatibility from primary sources.
+- `explorer` (`Model="Gemini Helium (XHigh)"`, read-only): map files, symbols, call/data flows, tests, and config before edits.
+- `worker` (`Model="Gemini Helium (XHigh)"`, workspace-write): implement bounded changes inside explicit file ownership boundaries.
+- `tester` (`Model="Gemini Helium (XHigh)"`, workspace-write): run targeted tests, reproduce bugs, add requested tests, report exact commands and outputs.
+- `researcher` (`Model="Gemini Helium (XHigh)"`, read-only + web): verify version-specific APIs, framework docs, and dependency compatibility from primary sources.
 - `reviewer` (`Model="inherit"`, read-only): perform independent post-change review on correctness, regressions, security, concurrency, data integrity, and missing tests.
 
 ## Workflow Discipline

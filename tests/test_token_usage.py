@@ -34,7 +34,7 @@ class HelperTests(unittest.TestCase):
                         "args": {
                             "TypeName": '"worker"',
                             "Role": '"Backend Worker"',
-                            "Model": '"flash"',
+                            "Model": '"Gemini Helium (XHigh)"',
                         },
                     },
                     {
@@ -65,7 +65,7 @@ class HelperTests(unittest.TestCase):
                     "child_id": "11111111-2222-3333-4444-555555555555",
                     "type_name": "worker",
                     "role": "Backend Worker",
-                    "requested_model": "flash",
+                    "requested_model": "Gemini Helium (XHigh)",
                 },
                 {
                     "child_id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
@@ -105,7 +105,7 @@ class TokenUsageCliTests(unittest.TestCase):
                             "args": {
                                 "TypeName": '"worker"',
                                 "Role": '"Invoice Worker"',
-                                "Model": '"flash"',
+                                "Model": '"Gemini Helium (XHigh)"',
                             },
                         },
                         {
@@ -129,7 +129,7 @@ class TokenUsageCliTests(unittest.TestCase):
                 {
                     "type": "PLANNER_RESPONSE",
                     "created_at": "2026-11-24T06:55:05Z",
-                    "model": "gemini-4-hydrogen-xhigh",
+                    "model": "gemini-helium-xhigh",
                     "input_tokens": 500,
                     "cache_read_tokens": 1500,
                     "output_tokens": 300,
@@ -168,14 +168,14 @@ class TokenUsageCliTests(unittest.TestCase):
         output = self.run_cli("--list", "--date", "2026-11-24")
         self.assertRegex(
             output,
-            r"2026-11-24 06:54\s+f927fe48\s+2\s+gemini-4-hydrogen-xhigh, gemini-4-neon-xhigh",
+            r"2026-11-24 06:54\s+f927fe48\s+2\s+gemini-4-neon-xhigh, gemini-helium-xhigh",
         )
 
     def test_latest_renders_markdown_with_cache_hit_rate(self):
         output = self.run_cli("--latest")
         self.assertIn("3 (1 root, 2 subagent(s))", output)
         self.assertIn("| `f927fe48` | root | gemini-4-neon-xhigh |", output)
-        self.assertIn("| `11111111` | worker (Invoice Worker) | gemini-4-hydrogen-xhigh |", output)
+        self.assertIn("| `11111111` | worker (Invoice Worker) | gemini-helium-xhigh |", output)
         self.assertIn("| `aaaaaaaa` | reviewer (Diff Reviewer) | gemini-4-neon-xhigh |", output)
         # Total uncached = 1900, cached = 12100 -> 12100 / 14000 = 86.4%
         self.assertIn("Cache hit rate on input: 86.4%", output)

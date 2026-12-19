@@ -1,6 +1,6 @@
-# Antigravity (AGY) Orchestrator — Gemini 4 Neon (XHigh) + Gemini 4 Hydrogen (XHigh)
+# Antigravity (AGY) Orchestrator — Gemini 4 Neon (XHigh) + Gemini Helium (XHigh)
 
-Install an Antigravity (AGY) multi-agent orchestration profile with **Gemini 4 Neon (Extra High)** as the root orchestrator and independent reviewer, and **Gemini 4 Hydrogen (Extra High)** / Flash-tier execution subagents (`explorer`, `worker`, `tester`, `researcher`).
+Install an Antigravity (AGY) multi-agent orchestration profile with **Gemini 4 Neon (Extra High)** as the root orchestrator and independent reviewer, and **Gemini Helium (XHigh)** (with Flash-tier frontmatter/fallback) execution subagents (`explorer`, `worker`, `tester`, `researcher`).
 
 Works across **Antigravity App**, **Antigravity CLI (`agy`)**, **Antigravity IDE**, and Antigravity IDE extensions.
 
@@ -14,13 +14,13 @@ Works across **Antigravity App**, **Antigravity CLI (`agy`)**, **Antigravity IDE
        +---------------+---------------+
        |               |               |
     explorer         worker        researcher
-  Flash / G4       Flash / G4      Flash / G4
- Hydrogen XHigh  Hydrogen XHigh  Hydrogen XHigh
+  Gemini Helium   Gemini Helium   Gemini Helium
+     (XHigh)         (XHigh)         (XHigh)
        |               |
        +-------+-------+
                |
             tester
-   Flash / G4 Hydrogen XHigh
+     Gemini Helium (XHigh)
                |
            reviewer
    Gemini 4 Neon (Extra High)
@@ -33,16 +33,15 @@ Works across **Antigravity App**, **Antigravity CLI (`agy`)**, **Antigravity IDE
 
 ### Model mapping across Antigravity surfaces
 
-Antigravity supports two multi-agent delegation mechanisms with different model granularity:
+Antigravity enforces subagent models across two delegation mechanisms:
 
 1. **Standard Subagents (`invoke_subagent` + `.agents/agents/*.md`, default)**:
-   - Antigravity's custom subagent frontmatter and `invoke_subagent` tool accept **model tiers** (`inherit`, `flash_lite`, `flash`, `pro`) rather than arbitrary exact model+effort IDs.
    - Start the root session on **Gemini 4 Neon (Extra / XHigh)** (`gemini-4-neon-xhigh`).
-   - `reviewer.md` sets `model: inherit`, so it runs on `gemini-4-neon-xhigh`.
-   - `explorer.md`, `worker.md`, `tester.md`, and `researcher.md` set `model: flash`, mapping to Antigravity's Flash subagent tier.
+   - `.agents/agents/*.md` YAML frontmatter accepts **model tiers** (`inherit`, `flash`, `pro`): `reviewer.md` sets `model: inherit` (running on `gemini-4-neon-xhigh`), while `explorer.md`, `worker.md`, `tester.md`, and `researcher.md` set `model: flash`.
+   - When calling `invoke_subagent`, pass `Model="Gemini Helium (XHigh)"` for execution roles (falling back to `Model="flash"` only on surfaces whose schema exposes tier values only), and `Model="inherit"` for `reviewer`.
 2. **Exact Model Pinning (`/swarm`)**:
    - When you explicitly start a swarm with `/swarm`, `swarm{action:"add", model:...}` accepts exact model identifiers verified via `swarm{action:"models"}`.
-   - Keep coordinator and `@reviewer` on `gemini-4-neon-xhigh` (`Gemini 4 Neon (XHigh)`), and pin `@explorer`, `@worker`, `@tester`, and `@researcher` to `gemini-4-hydrogen-xhigh` (`Gemini 4 Hydrogen (XHigh)`).
+   - Keep coordinator and `@reviewer` on `gemini-4-neon-xhigh` (`Gemini 4 Neon (XHigh)`), and pin `@explorer`, `@worker`, `@tester`, and `@researcher` to `gemini-helium-xhigh` (`Gemini Helium (XHigh)`).
 
 ## Setup
 
@@ -73,7 +72,7 @@ Antigravity supports two multi-agent delegation mechanisms with different model 
    pwsh -File .\setup.ps1
    ```
 
-3. When prompted, enter an **existing target repository other than this one**, choose a profile by number or name (Enter selects `NeonXHigh-HydrogenXHigh`), and confirm which components to install:
+3. When prompted, enter an **existing target repository other than this one**, choose a profile by number or name (Enter selects `NeonXHigh-HeliumXHigh`), and confirm which components to install:
 
    ```text
    Target repository path: ../my-project
@@ -109,7 +108,7 @@ my-project/
   agy --model gemini-4-neon-xhigh
   ```
 
-  To make this your default CLI configuration, merge `profiles/NeonXHigh-HydrogenXHigh/cli/settings.json` into `~/.gemini/antigravity-cli/settings.json` (do not blindly overwrite existing keys).
+  To make this your default CLI configuration, merge `profiles/NeonXHigh-HeliumXHigh/cli/settings.json` into `~/.gemini/antigravity-cli/settings.json` (do not blindly overwrite existing keys).
 
 ## How to use the skill
 
@@ -125,8 +124,8 @@ worker to implement it, and tester and reviewer to verify it.
 
 | Choice | Profile | Root | Execution roles (`explorer`, `worker`, `tester`, `researcher`) | Reviewer | Concurrent subagents |
 |---|---|---|---|---|---:|
-| 1 (default) | `NeonXHigh-HydrogenXHigh` | `gemini-4-neon-xhigh` | `gemini-4-hydrogen-xhigh` (`model: flash` in subagents; exact in `/swarm`) | `gemini-4-neon-xhigh` (`model: inherit`) | 4 |
-| 2 | `NeonXHigh-HydrogenXHigh-max-2-subagents` | `gemini-4-neon-xhigh` | `gemini-4-hydrogen-xhigh` (`model: flash` in subagents; exact in `/swarm`) | `gemini-4-neon-xhigh` (`model: inherit`) | 2 |
+| 1 (default) | `NeonXHigh-HeliumXHigh` | `gemini-4-neon-xhigh` | `gemini-helium-xhigh` (`Gemini Helium (XHigh)` in `invoke_subagent` & `/swarm`; `model: flash` frontmatter/fallback) | `gemini-4-neon-xhigh` (`model: inherit`) | 4 |
+| 2 | `NeonXHigh-HeliumXHigh-max-2-subagents` | `gemini-4-neon-xhigh` | `gemini-helium-xhigh` (`Gemini Helium (XHigh)` in `invoke_subagent` & `/swarm`; `model: flash` frontmatter/fallback) | `gemini-4-neon-xhigh` (`model: inherit`) | 2 |
 
 For personal/global installation across all repositories, copy `profiles/<profile>/agents/agents/*.md` into `~/.gemini/config/agents/`, copy `profiles/<profile>/agents/skills/agy-orchestrator/` into `~/.gemini/config/skills/agy-orchestrator/`, and append `AGENTS.md` to `~/.gemini/config/AGENTS.md`.
 
@@ -135,12 +134,12 @@ For personal/global installation across all repositories, copy `profiles/<profil
 ```text
 .
 ├── profiles/
-│   ├── NeonXHigh-HydrogenXHigh/
+│   ├── NeonXHigh-HeliumXHigh/
 │   │   ├── agents/
 │   │   │   ├── agents/*.md
 │   │   │   └── skills/agy-orchestrator/SKILL.md
 │   │   └── cli/settings.json
-│   └── NeonXHigh-HydrogenXHigh-max-2-subagents/
+│   └── NeonXHigh-HeliumXHigh-max-2-subagents/
 │       ├── agents/
 │       │   ├── agents/*.md
 │       │   └── skills/agy-orchestrator/SKILL.md
@@ -160,7 +159,7 @@ For personal/global installation across all repositories, copy `profiles/<profil
 
 ## Guides
 
-- [Neon XHigh + Hydrogen XHigh orchestration and manual setup](guides/full-orchestration.md)
+- [Neon XHigh + Helium XHigh orchestration and manual setup](guides/full-orchestration.md)
 - [Low-concurrency profile and global `~/.gemini/config/` setup](guides/low-concurrency.md)
 - [Complex repository work (worktrees, `/plan`, `/swarm`, `/boost`)](guides/complex-repo-work.md)
 - [Fast iteration](guides/fast-iteration.md) and [routine coding](guides/routine-coding.md)

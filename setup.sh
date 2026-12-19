@@ -14,7 +14,7 @@ cat <<'BANNER'
 |                                           |
 |        O R C H E S T R A T O R            |
 |  Orchestrate & review: Gemini 4 Neon XH   |
-|  Execute: Gemini 4 Hydrogen XHigh / Flash |
+|  Execute: Gemini Helium (XHigh) / Flash   |
 +-------------------------------------------+
 BANNER
 printf '%s\n' 'Interactive Antigravity (AGY) project setup'
@@ -119,8 +119,8 @@ merge_conflicts() {
 
 select_plan() {
     printf '%s\n' 'Choose Antigravity Profile to install'
-    printf '%s\n' '  1) NeonXHigh-HydrogenXHigh - Gemini 4 Neon (XHigh) orchestrates & reviews, Gemini 4 Hydrogen (XHigh) / flash tier executes (max 4 subagents)'
-    printf '%s\n' '  2) NeonXHigh-HydrogenXHigh-max-2-subagents - Same models, capped at max 2 concurrent subagents'
+    printf '%s\n' '  1) NeonXHigh-HeliumXHigh - Gemini 4 Neon (XHigh) orchestrates & reviews, Gemini Helium (XHigh) executes (max 4 subagents)'
+    printf '%s\n' '  2) NeonXHigh-HeliumXHigh-max-2-subagents - Same models, capped at max 2 concurrent subagents'
 
     while :; do
         printf '%s' 'Select Profile [1-2] (default 1): '
@@ -131,12 +131,12 @@ select_plan() {
 
         normalized=$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')
         case "$normalized" in
-            1|''|default|neonxhigh-hydrogenxhigh)
-                plan=NeonXHigh-HydrogenXHigh
+            1|''|default|neonxhigh-heliumxhigh)
+                plan=NeonXHigh-HeliumXHigh
                 return
                 ;;
-            2|max-2|neonxhigh-hydrogenxhigh-max-2-subagents)
-                plan=NeonXHigh-HydrogenXHigh-max-2-subagents
+            2|max-2|neonxhigh-heliumxhigh-max-2-subagents)
+                plan=NeonXHigh-HeliumXHigh-max-2-subagents
                 return
                 ;;
             *)
@@ -222,7 +222,7 @@ copy_component() {
     component_installed=yes
 }
 
-plan=NeonXHigh-HydrogenXHigh
+plan=NeonXHigh-HeliumXHigh
 select_plan
 
 installed=0
